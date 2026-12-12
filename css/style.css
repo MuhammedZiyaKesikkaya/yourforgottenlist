@@ -250,3 +250,75 @@ button:focus-visible {
     gap: 2rem;
   }
 }
+
+/* ===== Liste sayfası ===== */
+.status-message {
+  padding: 0.8rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+}
+
+.status-message.error {
+  border-color: #d1242f;
+  color: #d1242f;
+}
+
+.item-card h3 {
+  margin-bottom: 0.4rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.waiting {
+  margin: 0.8rem 0 0.4rem;
+  font-weight: 600;
+}
+
+.waiting-long {
+  color: #d1242f; /* Uzun süredir bekleyenler dikkat çeksin */
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.tag-list li {
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  padding: 0.1rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  #pending-list,
+  #done-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  #pending-list,
+  #done-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

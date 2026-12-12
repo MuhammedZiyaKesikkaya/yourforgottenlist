@@ -7,6 +7,7 @@
   <title>Listem | YourForgottenList</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
+  <script src="js/liste.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -30,9 +31,20 @@
   </header>
 
   <main class="container">
-    <h1>Listem</h1>
-    <p>Yakında burada.</p>
-  </main>
+  <h1>Listem</h1>
+
+  <p id="status-message" class="status-message" role="status">Yükleniyor...</p>
+
+  <section id="pending-section" hidden>
+    <h2>Bekleyenler</h2>
+    <div id="pending-list" class="card-grid"></div>
+  </section>
+
+  <section id="done-section" hidden>
+    <h2>Tüketilenler</h2>
+    <div id="done-list" class="card-grid"></div>
+  </section>
+</main>
 
   <footer class="site-footer">
     <div class="container">
