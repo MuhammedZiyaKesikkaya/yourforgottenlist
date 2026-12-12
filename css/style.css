@@ -452,3 +452,163 @@ button.button {
   outline: 3px solid var(--color-danger);
   outline-offset: 2px;
 }
+
+/* ===== Kart düğmeleri ===== */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.card-actions .delete-button {
+  margin-top: 0;
+}
+
+.consume-button {
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: none;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.consume-button:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.consume-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.secondary-button {
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.secondary-button:hover {
+  background: var(--color-bg);
+}
+
+.secondary-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ===== Puan penceresi ===== */
+.rate-dialog {
+  width: min(92vw, 28rem);
+  padding: 1.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.rate-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.rate-dialog h2 {
+  margin-top: 0;
+}
+
+#rate-item-name {
+  font-weight: 600;
+}
+
+.rating-group {
+  border: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.rating-group legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.rating-options {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Gerçek radyo düğmeleri görünmez ama klavye ile erişilebilir kalır */
+.rating-options input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.rating-options label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.2rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.rating-options label:hover {
+  border-color: var(--color-accent);
+}
+
+.rating-options input:checked + label {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.rating-options input:focus-visible + label {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ===== Öneri paneli ===== */
+.recommendation {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--color-accent);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.recommendation h2 {
+  margin-top: 0;
+}
+
+#recommendation-card {
+  max-width: 26rem;
+}
+
+.recommendation-reason {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}

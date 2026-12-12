@@ -78,6 +78,14 @@
   </form>
 </section>
 
+<section id="recommendation-section" class="recommendation" aria-live="polite" hidden>
+  <h2>Sıradaki önerim</h2>
+  <p id="recommendation-intro"></p>
+  <div id="recommendation-card"></div>
+  <p id="recommendation-reason" class="recommendation-reason"></p>
+  <button type="button" id="recommendation-close" class="secondary-button">Kapat</button>
+</section>
+
 <section id="filter-section" class="filter-section" aria-label="Arama ve filtreleme" hidden>
   <div class="form-field">
     <label for="search">Ara</label>
@@ -100,6 +108,32 @@
     <div id="done-list" class="card-grid"></div>
   </section>
 </main>
+
+<dialog id="rate-dialog" class="rate-dialog" aria-labelledby="rate-title">
+  <form id="rate-form" novalidate>
+    <h2 id="rate-title">Nasıldı?</h2>
+    <p id="rate-item-name"></p>
+
+    <fieldset class="rating-group">
+      <legend>Puanın</legend>
+      <div class="rating-options">
+        <input type="radio" name="rating" id="rate-1" value="1"><label for="rate-1">1 ★</label>
+        <input type="radio" name="rating" id="rate-2" value="2"><label for="rate-2">2 ★</label>
+        <input type="radio" name="rating" id="rate-3" value="3"><label for="rate-3">3 ★</label>
+        <input type="radio" name="rating" id="rate-4" value="4"><label for="rate-4">4 ★</label>
+        <input type="radio" name="rating" id="rate-5" value="5"><label for="rate-5">5 ★</label>
+      </div>
+      <p class="hint">1 = hiç beğenmedim, 5 = çok beğendim</p>
+    </fieldset>
+
+    <p class="field-error" id="rate-error" role="alert"></p>
+
+    <div class="dialog-actions">
+      <button type="button" id="rate-cancel" class="secondary-button">Vazgeç</button>
+      <button type="submit" class="button">Kaydet</button>
+    </div>
+  </form>
+</dialog>
 
   <footer class="site-footer">
     <div class="container">

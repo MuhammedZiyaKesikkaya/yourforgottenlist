@@ -1,11 +1,12 @@
 // Listem sayfasının mantığı: veriyi okur, localStorage'a kaydeder, kartları çizer,
-// formu yönetir, arama/filtre uygular ve kayıt siler.
+// formu yönetir, arama/filtre uygular, kayıt siler, puanlar ve öneri üretir.
 
 const STORAGE_KEY = "yfl-items";
 const CUSTOM_TYPES_KEY = "yfl-custom-types";
 const LONG_WAIT_DAYS = 90;
 const NEW_TYPE_VALUE = "__new__";
 const MAX_TAGS = 5;
+const LIKE_THRESHOLD = 4; // Bu puan ve üstü "beğendi" sayılır, öneri üretir
 
 const statusMessage = document.getElementById("status-message");
 const pendingSection = document.getElementById("pending-section");
@@ -27,10 +28,24 @@ const filterSection = document.getElementById("filter-section");
 const searchInput = document.getElementById("search");
 const filterTypeSelect = document.getElementById("filter-type");
 
+const rateDialog = document.getElementById("rate-dialog");
+const rateForm = document.getElementById("rate-form");
+const rateItemName = document.getElementById("rate-item-name");
+const rateError = document.getElementById("rate-error");
+const rateCancel = document.getElementById("rate-cancel");
+
+const recommendationSection = document.getElementById("recommendation-section");
+const recommendationIntro = document.getElementById("recommendation-intro");
+const recommendationCard = document.getElementById("recommendation-card");
+const recommendationReason = document.getElementById("recommendation-reason");
+const recommendationClose = document.getElementById("recommendation-close");
+
 let items = [];       // Listedeki tüm kayıtlar
 let types = [];       // data.json'daki türler + kullanıcının eklediği türler
 let customTypes = []; // Sadece kullanıcının eklediği türler
 let successTimer = null;
+let rateTargetId = null;    // Puanlanmakta olan kaydın id'si
+let recommendedId = null;   // Şu an önerilen kaydın id'si
 
 // ---------- localStorage ----------
 function readStorage(key) {
@@ -97,6 +112,75 @@ function capitalize(text) {
   return text.charAt(0).toLocaleUpperCase("tr") + text.slice(1);
 }
 
+// ---------- Öneri algoritması ----------
+// Bir adayın, beğenilen kayda ne kadar uyduğunu puanlar.
+function scoreCandidate(candidate, liked) {
+  const likedTags = liked.tags || [];
+  const commonTags = (candidate.tags || []).filter((tag) => likedTags.includes(tag));
+  const sameType = candidate.type === liked.type;
+  const waitDays = daysSince(candidate.addedAt);
+
+  const tagScore = commonTags.length * 3;           // Ortak etiket başına 3 puan
+  const typeScore = sameType ? 2 : 0;               // Aynı tür: 2 puan
+  const waitScore = Math.min(Math.floor(waitDays / 30), 6); // Her 30 gün 1 puan, en fazla 6
+
+  return {
+    item: candidate,
+    score: tagScore + typeScore + waitScore,
+    commonTags,
+    sameType,
+    waitDays
+  };
+}
+
+// Bekleyenler arasından en yüksek puanlıyı seçer. Puan eşitse daha eski olan kazanır.
+function recommendNext(liked) {
+  const candidates = items.filter((item) => item.status === "bekliyor");
+  if (candidates.length === 0) return null;
+
+  const scored = candidates
+    .map((candidate) => scoreCandidate(candidate, liked))
+    .sort((a, b) => b.score - a.score || a.item.addedAt.localeCompare(b.item.addedAt));
+
+  return scored[0];
+}
+
+// Önerinin nedenini okunur bir cümleye çevirir.
+function describeReason(pick) {
+  const parts = [];
+  if (pick.commonTags.length > 0) {
+    parts.push("ortak etiket: " + pick.commonTags.join(", "));
+  }
+  if (pick.sameType) {
+    parts.push("aynı tür");
+  }
+  parts.push(describeWait(pick.waitDays).toLocaleLowerCase("tr"));
+  return "Neden bu? " + capitalize(parts.join(" · "));
+}
+
+// ---------- Öneri paneli ----------
+function showRecommendation(introText, pick) {
+  recommendationIntro.textContent = introText;
+  recommendationCard.replaceChildren();
+  recommendationReason.textContent = "";
+
+  if (pick) {
+    recommendationCard.append(createCard(pick.item));
+    recommendationReason.textContent = describeReason(pick);
+    recommendedId = pick.item.id;
+  } else {
+    recommendedId = null;
+  }
+
+  recommendationSection.hidden = false;
+  recommendationSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function hideRecommendation() {
+  recommendationSection.hidden = true;
+  recommendedId = null;
+}
+
 // ---------- Silme ----------
 function deleteItem(id) {
   const item = items.find((entry) => entry.id === id);
@@ -108,6 +192,60 @@ function deleteItem(id) {
   items = items.filter((entry) => entry.id !== id);
   writeStorage(STORAGE_KEY, items);
   renderList();
+}
+
+// ---------- Puanlama ----------
+function openRateDialog(id) {
+  const item = items.find((entry) => entry.id === id);
+  if (!item) return;
+
+  rateTargetId = id;
+  rateItemName.textContent = item.title;
+  rateError.textContent = "";
+  rateForm.reset();
+  rateDialog.showModal();
+}
+
+function handleRateSubmit(event) {
+  event.preventDefault();
+
+  const selected = rateForm.querySelector('input[name="rating"]:checked');
+  if (!selected) {
+    rateError.textContent = "Lütfen 1 ile 5 arasında bir puan seç.";
+    return;
+  }
+
+  const item = items.find((entry) => entry.id === rateTargetId);
+  if (!item) {
+    rateDialog.close();
+    return;
+  }
+
+  const rating = Number(selected.value);
+  item.status = "tüketildi";
+  item.rating = rating;
+  item.finishedAt = todayString();
+  writeStorage(STORAGE_KEY, items);
+
+  rateDialog.close();
+  rateTargetId = null;
+  renderList();
+
+  // Önerme kararı
+  const stars = "★".repeat(rating);
+  if (rating >= LIKE_THRESHOLD) {
+    const pick = recommendNext(item);
+    if (pick) {
+      showRecommendation("“" + item.title + "” için " + stars + " verdin. Sıradaki önerim:", pick);
+    } else {
+      showRecommendation("“" + item.title + "” için " + stars + " verdin. Bekleyen başka bir şey kalmadı, listeni bitirdin!", null);
+    }
+  } else {
+    showRecommendation(
+      "“" + item.title + "” için " + stars + " verdin. Beğenmediğin bir şeye benzer öneri vermiyorum.",
+      null
+    );
+  }
 }
 
 // ---------- Kart oluşturma (createElement) ----------
@@ -159,13 +297,28 @@ function createCard(item) {
     card.append(note);
   }
 
+  const actions = document.createElement("div");
+  actions.classList.add("card-actions");
+
+  if (item.status === "bekliyor") {
+    const consumeButton = document.createElement("button");
+    consumeButton.type = "button";
+    consumeButton.classList.add("consume-button");
+    consumeButton.textContent = "Tükettim";
+    consumeButton.setAttribute("aria-label", "“" + item.title + "” tüketildi olarak işaretle");
+    consumeButton.addEventListener("click", () => openRateDialog(item.id));
+    actions.append(consumeButton);
+  }
+
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
   deleteButton.classList.add("delete-button");
   deleteButton.textContent = "Sil";
   deleteButton.setAttribute("aria-label", "“" + item.title + "” kaydını sil");
   deleteButton.addEventListener("click", () => deleteItem(item.id));
-  card.append(deleteButton);
+  actions.append(deleteButton);
+
+  card.append(actions);
 
   return card;
 }
@@ -210,6 +363,14 @@ function renderList() {
     showStatus("Aramana uyan kayıt bulunamadı.");
   } else {
     hideStatus();
+  }
+
+  // Önerilen kayıt silindiyse ya da tüketildiyse öneri paneli kapansın
+  if (recommendedId !== null) {
+    const stillPending = items.some(
+      (item) => item.id === recommendedId && item.status === "bekliyor"
+    );
+    if (!stillPending) hideRecommendation();
   }
 }
 
@@ -411,6 +572,16 @@ typeSelect.addEventListener("change", () => clearError(typeSelect));
 // Arama kutusuna her yazışta liste anında süzülür
 searchInput.addEventListener("input", renderList);
 filterTypeSelect.addEventListener("change", renderList);
+
+// Puan penceresi
+rateForm.addEventListener("submit", handleRateSubmit);
+rateCancel.addEventListener("click", () => rateDialog.close());
+rateForm.addEventListener("change", () => {
+  rateError.textContent = ""; // Puan seçilince uyarı silinsin
+});
+
+// Öneri paneli
+recommendationClose.addEventListener("click", hideRecommendation);
 
 // ---------- Başlangıç ----------
 async function init() {
