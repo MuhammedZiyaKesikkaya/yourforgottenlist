@@ -2,9 +2,63 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Daha sonraya bıraktığın her şeyi unutmadan takip et.">
   <title>YourForgottenList</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <h1>Merhaba!</h1>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">YourForgottenList</a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+        Menü
+      </button>
+
+      <nav aria-label="Ana menü">
+        <ul class="nav-list" id="nav-menu">
+          <li><a href="index.html" aria-current="page">Ana Sayfa</a></li>
+          <li><a href="liste.html">Listem</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-label="Temayı değiştir">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Sonra bakarım dediğin şeyler seni bekliyor.</h1>
+      <p>Film, kitap, oyun, podcast... Ne istersen listene ekle, ne zamandır beklediğini gör ve sıradakini sana biz hatırlatalım.</p>
+      <a class="button" href="liste.html">Listeme git</a>
+    </section>
+
+    <section class="how-it-works">
+      <h2>Nasıl çalışır?</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>1. Ekle</h3>
+          <p>Aklına düşen her şeyi türüyle ve etiketleriyle listeye yaz.</p>
+        </article>
+        <article class="card">
+          <h3>2. Bekleme süresini gör</h3>
+          <p>Her kayıt, listede kaç gündür beklediğini gösterir.</p>
+        </article>
+        <article class="card">
+          <h3>3. Tüket ve puanla</h3>
+          <p>Beğendiysen, listenden buna benzeyen bir sonraki öneri gelir.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 YourForgottenList · CEN303 Final Projesi</p>
+    </div>
+  </footer>
 </body>
 </html>
