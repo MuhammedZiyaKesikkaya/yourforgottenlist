@@ -1,6 +1,6 @@
 # YourForgottenList
 
-**Canlı site:** 
+**Canlı site:** https://muhammedziyakesikkaya.github.io/yourforgottenlist/
 **GitHub deposu:** https://github.com/MuhammedZiyaKesikkaya/yourforgottenlist
 
 ## Projenin amacı
@@ -23,3 +23,4 @@
 - Veri modeli (data.json yapısı) Claude ile birlikte tasarlandı.
 - Liste sayfasının JavaScript kodu (fetch, localStorage, dinamik kart oluşturma) Claude ile birlikte yazıldı.
 - Ekleme formu ve JavaScript doğrulama kodu Claude ile birlikte yazıldı.
+- Arama, filtreleme ve silme özellikleri Claude ile birlikte yazıldı.

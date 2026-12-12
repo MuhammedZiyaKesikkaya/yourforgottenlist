@@ -1,4 +1,5 @@
-// Listem sayfasının mantığı: veriyi okur, localStorage'a kaydeder, kartları çizer, formu yönetir.
+// Listem sayfasının mantığı: veriyi okur, localStorage'a kaydeder, kartları çizer,
+// formu yönetir, arama/filtre uygular ve kayıt siler.
 
 const STORAGE_KEY = "yfl-items";
 const CUSTOM_TYPES_KEY = "yfl-custom-types";
@@ -21,6 +22,10 @@ const newTypeInput = document.getElementById("new-type");
 const tagsInput = document.getElementById("tags");
 const noteInput = document.getElementById("note");
 const formSuccess = document.getElementById("form-success");
+
+const filterSection = document.getElementById("filter-section");
+const searchInput = document.getElementById("search");
+const filterTypeSelect = document.getElementById("filter-type");
 
 let items = [];       // Listedeki tüm kayıtlar
 let types = [];       // data.json'daki türler + kullanıcının eklediği türler
@@ -92,6 +97,19 @@ function capitalize(text) {
   return text.charAt(0).toLocaleUpperCase("tr") + text.slice(1);
 }
 
+// ---------- Silme ----------
+function deleteItem(id) {
+  const item = items.find((entry) => entry.id === id);
+  if (!item) return;
+
+  const confirmed = window.confirm("“" + item.title + "” listeden silinsin mi?");
+  if (!confirmed) return;
+
+  items = items.filter((entry) => entry.id !== id);
+  writeStorage(STORAGE_KEY, items);
+  renderList();
+}
+
 // ---------- Kart oluşturma (createElement) ----------
 function createCard(item) {
   const card = document.createElement("article");
@@ -141,7 +159,27 @@ function createCard(item) {
     card.append(note);
   }
 
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.classList.add("delete-button");
+  deleteButton.textContent = "Sil";
+  deleteButton.setAttribute("aria-label", "“" + item.title + "” kaydını sil");
+  deleteButton.addEventListener("click", () => deleteItem(item.id));
+  card.append(deleteButton);
+
   return card;
+}
+
+// ---------- Arama ve filtre ----------
+function matchesFilters(item, query, typeFilter) {
+  if (typeFilter !== "" && item.type !== typeFilter) return false;
+  if (query === "") return true;
+
+  // Başlık, etiketler ve notun hepsinde ara
+  const searchable = [item.title, item.note, ...(item.tags || [])]
+    .join(" ")
+    .toLocaleLowerCase("tr");
+  return searchable.includes(query);
 }
 
 // ---------- Listeyi çizme ----------
@@ -149,11 +187,16 @@ function renderList() {
   pendingList.replaceChildren();
   doneList.replaceChildren();
 
-  const pending = items
+  const query = searchInput.value.trim().toLocaleLowerCase("tr");
+  const typeFilter = filterTypeSelect.value;
+
+  const visible = items.filter((item) => matchesFilters(item, query, typeFilter));
+
+  const pending = visible
     .filter((item) => item.status === "bekliyor")
     .sort((a, b) => a.addedAt.localeCompare(b.addedAt));
 
-  const done = items.filter((item) => item.status === "tüketildi");
+  const done = visible.filter((item) => item.status === "tüketildi");
 
   pending.forEach((item) => pendingList.append(createCard(item)));
   done.forEach((item) => doneList.append(createCard(item)));
@@ -163,12 +206,14 @@ function renderList() {
 
   if (items.length === 0) {
     showStatus("Listen boş. Yukarıdaki formdan ilk kaydını ekleyebilirsin.");
+  } else if (visible.length === 0) {
+    showStatus("Aramana uyan kayıt bulunamadı.");
   } else {
     hideStatus();
   }
 }
 
-// ---------- Form: tür seçim kutusu ----------
+// ---------- Tür seçim kutuları ----------
 function renderTypeOptions() {
   typeSelect.replaceChildren();
 
@@ -188,6 +233,25 @@ function renderTypeOptions() {
   newOption.value = NEW_TYPE_VALUE;
   newOption.textContent = "+ Yeni tür ekle...";
   typeSelect.append(newOption);
+}
+
+function renderFilterOptions() {
+  const previous = filterTypeSelect.value; // Yeniden çizince seçimi koru
+  filterTypeSelect.replaceChildren();
+
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "Tüm türler";
+  filterTypeSelect.append(all);
+
+  types.forEach((typeName) => {
+    const option = document.createElement("option");
+    option.value = typeName;
+    option.textContent = typeName;
+    filterTypeSelect.append(option);
+  });
+
+  filterTypeSelect.value = previous;
 }
 
 // ---------- Form: hata mesajları ----------
@@ -298,6 +362,7 @@ function handleSubmit(event) {
     types.push(result.typeName);
     writeStorage(CUSTOM_TYPES_KEY, customTypes);
     renderTypeOptions();
+    renderFilterOptions();
   }
 
   const newItem = {
@@ -343,6 +408,10 @@ typeSelect.addEventListener("change", handleTypeChange);
 });
 typeSelect.addEventListener("change", () => clearError(typeSelect));
 
+// Arama kutusuna her yazışta liste anında süzülür
+searchInput.addEventListener("input", renderList);
+filterTypeSelect.addEventListener("change", renderList);
+
 // ---------- Başlangıç ----------
 async function init() {
   showStatus("Yükleniyor...");
@@ -362,7 +431,9 @@ async function init() {
     }
 
     renderTypeOptions();
+    renderFilterOptions();
     addSection.hidden = false;
+    filterSection.hidden = false;
     renderList();
   } catch (error) {
     showStatus("Liste yüklenemedi: " + error.message + ". Sayfayı yenilemeyi dene.", true);
