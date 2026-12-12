@@ -35,6 +35,49 @@
 
   <p id="status-message" class="status-message" role="status">Yükleniyor...</p>
 
+  <section id="add-section" class="add-section" hidden>
+  <h2>Listeye ekle</h2>
+
+  <form id="add-form" novalidate>
+    <div class="form-field">
+      <label for="title">Başlık</label>
+      <input type="text" id="title" name="title" required minlength="2" maxlength="100"
+             aria-describedby="title-error" autocomplete="off">
+      <p class="field-error" id="title-error" role="alert"></p>
+    </div>
+
+    <div class="form-field">
+      <label for="type">Tür</label>
+      <select id="type" name="type" required aria-describedby="type-error"></select>
+      <p class="field-error" id="type-error" role="alert"></p>
+    </div>
+
+    <div class="form-field" id="new-type-field" hidden>
+      <label for="new-type">Yeni tür adı</label>
+      <input type="text" id="new-type" name="new-type" minlength="2" maxlength="20"
+             aria-describedby="new-type-error" autocomplete="off">
+      <p class="field-error" id="new-type-error" role="alert"></p>
+    </div>
+
+    <div class="form-field">
+      <label for="tags">Etiketler <span class="hint">(isteğe bağlı, virgülle ayır)</span></label>
+      <input type="text" id="tags" name="tags" placeholder="bilim kurgu, uzun"
+             aria-describedby="tags-error" autocomplete="off">
+      <p class="field-error" id="tags-error" role="alert"></p>
+    </div>
+
+    <div class="form-field">
+      <label for="note">Not <span class="hint">(isteğe bağlı)</span></label>
+      <textarea id="note" name="note" rows="2" maxlength="200"
+                aria-describedby="note-error"></textarea>
+      <p class="field-error" id="note-error" role="alert"></p>
+    </div>
+
+    <button type="submit" class="button">Listeye ekle</button>
+    <p id="form-success" class="form-success" role="status" hidden></p>
+  </form>
+</section>
+
   <section id="pending-section" hidden>
     <h2>Bekleyenler</h2>
     <div id="pending-list" class="card-grid"></div>

@@ -22,3 +22,4 @@
 - Proje iskeleti (HTML, CSS, JS) Claude ile birlikte hazırlandı, kod açıklamaları tarafımdan incelendi.
 - Veri modeli (data.json yapısı) Claude ile birlikte tasarlandı.
 - Liste sayfasının JavaScript kodu (fetch, localStorage, dinamik kart oluşturma) Claude ile birlikte yazıldı.
+- Ekleme formu ve JavaScript doğrulama kodu Claude ile birlikte yazıldı.

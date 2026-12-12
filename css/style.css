@@ -7,6 +7,7 @@
   --color-accent: #3b6fd4;
   --color-accent-text: #ffffff;
   --color-border: #d8dee4;
+    --color-danger: #d1242f;
 
   --font-main: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius: 8px;
@@ -321,4 +322,95 @@ button:focus-visible {
   #done-list {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* ===== Ekleme formu ===== */
+.add-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.add-section h2 {
+  margin-top: 0;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-field input:hover,
+.form-field select:hover,
+.form-field textarea:hover {
+  border-color: var(--color-muted);
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(59, 111, 212, 0.3);
+}
+
+.form-field .invalid {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  margin: 0.3rem 0 0;
+  color: var(--color-danger);
+  font-size: 0.9rem;
+  min-height: 0;
+}
+
+.form-success {
+  margin: 1rem 0 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid #1a7f37;
+  border-radius: var(--radius);
+  color: #1a7f37;
+}
+
+button.button {
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-message.error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.waiting-long {
+  color: var(--color-danger);
 }

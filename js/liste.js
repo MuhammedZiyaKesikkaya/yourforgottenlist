@@ -1,7 +1,10 @@
-// Listem sayfasının mantığı: veriyi okur, localStorage'a kaydeder, kartları çizer.
+// Listem sayfasının mantığı: veriyi okur, localStorage'a kaydeder, kartları çizer, formu yönetir.
 
 const STORAGE_KEY = "yfl-items";
-const LONG_WAIT_DAYS = 90; // Bu kadar gündür bekleyenler vurgulanır
+const CUSTOM_TYPES_KEY = "yfl-custom-types";
+const LONG_WAIT_DAYS = 90;
+const NEW_TYPE_VALUE = "__new__";
+const MAX_TAGS = 5;
 
 const statusMessage = document.getElementById("status-message");
 const pendingSection = document.getElementById("pending-section");
@@ -9,19 +12,32 @@ const doneSection = document.getElementById("done-section");
 const pendingList = document.getElementById("pending-list");
 const doneList = document.getElementById("done-list");
 
-let types = []; // Tür listesi (sonraki adımda forma bağlanacak)
+const addSection = document.getElementById("add-section");
+const form = document.getElementById("add-form");
+const titleInput = document.getElementById("title");
+const typeSelect = document.getElementById("type");
+const newTypeField = document.getElementById("new-type-field");
+const newTypeInput = document.getElementById("new-type");
+const tagsInput = document.getElementById("tags");
+const noteInput = document.getElementById("note");
+const formSuccess = document.getElementById("form-success");
+
+let items = [];       // Listedeki tüm kayıtlar
+let types = [];       // data.json'daki türler + kullanıcının eklediği türler
+let customTypes = []; // Sadece kullanıcının eklediği türler
+let successTimer = null;
 
 // ---------- localStorage ----------
-function loadSavedItems() {
+function readStorage(key) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return JSON.parse(localStorage.getItem(key));
   } catch (error) {
     return null; // Bozuk veri varsa yokmuş gibi davran
   }
 }
 
-function saveItems(items) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+function writeStorage(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
 }
 
 // ---------- Veri okuma (fetch + async/await) ----------
@@ -34,8 +50,14 @@ async function loadData() {
 }
 
 // ---------- Yardımcı fonksiyonlar ----------
+function todayString() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
 function daysSince(dateString) {
-  // "2026-03-04" metnini yerel saatte o günün başlangıcına çevir
   const [year, month, day] = dateString.split("-").map(Number);
   const added = new Date(year, month - 1, day);
 
@@ -59,6 +81,15 @@ function showStatus(message, isError = false) {
 
 function hideStatus() {
   statusMessage.hidden = true;
+}
+
+function nextId() {
+  return items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+}
+
+// "film" -> "Film" (Türkçe harf kurallarıyla)
+function capitalize(text) {
+  return text.charAt(0).toLocaleUpperCase("tr") + text.slice(1);
 }
 
 // ---------- Kart oluşturma (createElement) ----------
@@ -114,11 +145,10 @@ function createCard(item) {
 }
 
 // ---------- Listeyi çizme ----------
-function renderList(items) {
+function renderList() {
   pendingList.replaceChildren();
   doneList.replaceChildren();
 
-  // En uzun süredir bekleyen en üstte: eski tarih = küçük tarih metni
   const pending = items
     .filter((item) => item.status === "bekliyor")
     .sort((a, b) => a.addedAt.localeCompare(b.addedAt));
@@ -132,9 +162,186 @@ function renderList(items) {
   doneSection.hidden = done.length === 0;
 
   if (items.length === 0) {
-    showStatus("Listen boş. Yakında buradan yeni kayıt ekleyebileceksin.");
+    showStatus("Listen boş. Yukarıdaki formdan ilk kaydını ekleyebilirsin.");
+  } else {
+    hideStatus();
   }
 }
+
+// ---------- Form: tür seçim kutusu ----------
+function renderTypeOptions() {
+  typeSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Tür seç...";
+  typeSelect.append(placeholder);
+
+  types.forEach((typeName) => {
+    const option = document.createElement("option");
+    option.value = typeName;
+    option.textContent = typeName;
+    typeSelect.append(option);
+  });
+
+  const newOption = document.createElement("option");
+  newOption.value = NEW_TYPE_VALUE;
+  newOption.textContent = "+ Yeni tür ekle...";
+  typeSelect.append(newOption);
+}
+
+// ---------- Form: hata mesajları ----------
+function setError(input, message) {
+  const errorElement = document.getElementById(input.id + "-error");
+  errorElement.textContent = message;
+  input.classList.add("invalid");
+  input.setAttribute("aria-invalid", "true");
+}
+
+function clearError(input) {
+  const errorElement = document.getElementById(input.id + "-error");
+  errorElement.textContent = "";
+  input.classList.remove("invalid");
+  input.removeAttribute("aria-invalid");
+}
+
+function clearAllErrors() {
+  [titleInput, typeSelect, newTypeInput, tagsInput, noteInput].forEach(clearError);
+}
+
+// ---------- Form: doğrulama ----------
+// Hata yoksa kayıt verisini, varsa null döndürür.
+function validateForm() {
+  clearAllErrors();
+  let firstInvalid = null;
+
+  function fail(input, message) {
+    setError(input, message);
+    if (!firstInvalid) firstInvalid = input;
+  }
+
+  const title = titleInput.value.trim();
+  if (title.length === 0) {
+    fail(titleInput, "Başlık boş bırakılamaz.");
+  } else if (title.length < 2) {
+    fail(titleInput, "Başlık en az 2 karakter olmalı.");
+  } else if (title.length > 100) {
+    fail(titleInput, "Başlık en fazla 100 karakter olabilir.");
+  }
+
+  let typeName = typeSelect.value;
+  let isNewType = false;
+
+  if (typeName === "") {
+    fail(typeSelect, "Lütfen bir tür seç.");
+  } else if (typeName === NEW_TYPE_VALUE) {
+    isNewType = true;
+    const typed = newTypeInput.value.trim();
+    if (typed.length < 2) {
+      fail(newTypeInput, "Tür adı en az 2 karakter olmalı.");
+    } else if (typed.length > 20) {
+      fail(newTypeInput, "Tür adı en fazla 20 karakter olabilir.");
+    } else {
+      typeName = capitalize(typed);
+      const exists = types.some(
+        (t) => t.toLocaleLowerCase("tr") === typeName.toLocaleLowerCase("tr")
+      );
+      if (exists) {
+        fail(newTypeInput, "Bu tür zaten var, listeden seçebilirsin.");
+      }
+    }
+  }
+
+  // Etiketler: virgülle ayır, boşları ve tekrarları at
+  const tags = [];
+  tagsInput.value.split(",").forEach((raw) => {
+    const tag = raw.trim().toLocaleLowerCase("tr");
+    if (tag !== "" && !tags.includes(tag)) tags.push(tag);
+  });
+  if (tags.length > MAX_TAGS) {
+    fail(tagsInput, "En fazla " + MAX_TAGS + " etiket ekleyebilirsin.");
+  } else if (tags.some((tag) => tag.length > 25)) {
+    fail(tagsInput, "Her etiket en fazla 25 karakter olabilir.");
+  }
+
+  const note = noteInput.value.trim();
+  if (note.length > 200) {
+    fail(noteInput, "Not en fazla 200 karakter olabilir.");
+  }
+
+  if (firstInvalid) {
+    firstInvalid.focus(); // İlk hatalı alana git
+    return null;
+  }
+
+  return { title, typeName, isNewType, tags, note };
+}
+
+// ---------- Form: gönderim ----------
+function showSuccess(message) {
+  formSuccess.textContent = message;
+  formSuccess.hidden = false;
+  clearTimeout(successTimer);
+  successTimer = setTimeout(() => {
+    formSuccess.hidden = true;
+  }, 4000);
+}
+
+function handleSubmit(event) {
+  event.preventDefault();
+
+  const result = validateForm();
+  if (result === null) return;
+
+  if (result.isNewType) {
+    customTypes.push(result.typeName);
+    types.push(result.typeName);
+    writeStorage(CUSTOM_TYPES_KEY, customTypes);
+    renderTypeOptions();
+  }
+
+  const newItem = {
+    id: nextId(),
+    title: result.title,
+    type: result.typeName,
+    tags: result.tags,
+    note: result.note,
+    addedAt: todayString(),
+    status: "bekliyor",
+    rating: null,
+    finishedAt: null
+  };
+
+  items.push(newItem);
+  writeStorage(STORAGE_KEY, items);
+  renderList();
+
+  form.reset();
+  newTypeField.hidden = true;
+  showSuccess("“" + newItem.title + "” listene eklendi.");
+  titleInput.focus();
+}
+
+function handleTypeChange() {
+  const wantsNew = typeSelect.value === NEW_TYPE_VALUE;
+  newTypeField.hidden = !wantsNew;
+  if (wantsNew) {
+    newTypeInput.focus();
+  } else {
+    newTypeInput.value = "";
+    clearError(newTypeInput);
+  }
+}
+
+// ---------- Olaylar ----------
+form.addEventListener("submit", handleSubmit);
+typeSelect.addEventListener("change", handleTypeChange);
+
+// Kullanıcı yazmaya başlayınca o alanın hatası silinsin
+[titleInput, newTypeInput, tagsInput, noteInput].forEach((input) => {
+  input.addEventListener("input", () => clearError(input));
+});
+typeSelect.addEventListener("change", () => clearError(typeSelect));
 
 // ---------- Başlangıç ----------
 async function init() {
@@ -142,17 +349,21 @@ async function init() {
 
   try {
     const data = await loadData();
-    types = data.types;
 
-    // İlk ziyarette örnek kayıtları kaydet, sonrakinde kullanıcınınkileri kullan
-    let items = loadSavedItems();
-    if (items === null) {
+    customTypes = readStorage(CUSTOM_TYPES_KEY) || [];
+    types = [...data.types, ...customTypes];
+
+    const saved = readStorage(STORAGE_KEY);
+    if (saved === null) {
       items = data.sampleItems;
-      saveItems(items);
+      writeStorage(STORAGE_KEY, items);
+    } else {
+      items = saved;
     }
 
-    hideStatus();
-    renderList(items);
+    renderTypeOptions();
+    addSection.hidden = false;
+    renderList();
   } catch (error) {
     showStatus("Liste yüklenemedi: " + error.message + ". Sayfayı yenilemeyi dene.", true);
   }
