@@ -7,6 +7,7 @@
   <title>İletişim | YourForgottenList</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
+  <script src="js/iletisim.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -30,9 +31,57 @@
   </header>
 
   <main class="container">
-    <h1>İletişim</h1>
-    <p>Yakında burada.</p>
-  </main>
+  <h1>İletişim</h1>
+  <p>Öneri, soru ya da hata bildirimi için bu formu kullanabilirsin.</p>
+
+  <section class="add-section contact-section">
+    <h2>Bize yaz</h2>
+
+    <form id="contact-form" novalidate>
+      <div class="form-field">
+        <label for="name">Adın</label>
+        <input type="text" id="name" name="name" required minlength="2" maxlength="50"
+               autocomplete="name" aria-describedby="name-error">
+        <p class="field-error" id="name-error" role="alert"></p>
+      </div>
+
+      <div class="form-field">
+        <label for="email">E-posta</label>
+        <input type="email" id="email" name="email" required
+               autocomplete="email" aria-describedby="email-error">
+        <p class="field-error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="form-field">
+        <label for="subject">Konu</label>
+        <select id="subject" name="subject" required aria-describedby="subject-error">
+          <option value="">Konu seç...</option>
+          <option value="Soru">Soru</option>
+          <option value="Öneri">Öneri</option>
+          <option value="Hata bildirimi">Hata bildirimi</option>
+          <option value="Diğer">Diğer</option>
+        </select>
+        <p class="field-error" id="subject-error" role="alert"></p>
+      </div>
+
+      <div class="form-field">
+        <label for="message">Mesajın</label>
+        <textarea id="message" name="message" rows="5" required minlength="10" maxlength="500"
+                  aria-describedby="message-error message-count"></textarea>
+        <p class="char-count" id="message-count">0 / 500</p>
+        <p class="field-error" id="message-error" role="alert"></p>
+      </div>
+
+      <button type="submit" class="button">Gönder</button>
+      <p id="contact-success" class="form-success" role="status" hidden></p>
+    </form>
+
+    <p class="hint contact-note">
+      Not: Bu site yalnızca HTML, CSS ve JavaScript'ten oluşan statik bir ödev projesidir.
+      Mesajlar bir sunucuya gönderilmez, yalnızca bu tarayıcıda saklanır.
+    </p>
+  </section>
+</main>
 
   <footer class="site-footer">
     <div class="container">
