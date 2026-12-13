@@ -24,3 +24,4 @@
 - Liste sayfasının JavaScript kodu (fetch, localStorage, dinamik kart oluşturma) Claude ile birlikte yazıldı.
 - Ekleme formu ve JavaScript doğrulama kodu Claude ile birlikte yazıldı.
 - Arama, filtreleme ve silme özellikleri Claude ile birlikte yazıldı.
+- Ana sayfadaki canlı özet kartları (js/index.js) Claude ile birlikte yazıldı.

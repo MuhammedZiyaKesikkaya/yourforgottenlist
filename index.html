@@ -7,6 +7,7 @@
   <title>YourForgottenList</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
+  <script src="js/index.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -34,6 +35,12 @@
       <h1>Sonra bakarım dediğin şeyler seni bekliyor.</h1>
       <p>Film, kitap, oyun, podcast... Ne istersen listene ekle, ne zamandır beklediğini gör ve sıradakini sana biz hatırlatalım.</p>
       <a class="button" href="liste.html">Listeme git</a>
+    </section>
+
+    <section class="summary" aria-labelledby="summary-title">
+     <h2 id="summary-title">Listenin şu anki durumu</h2>
+     <p id="summary-status" class="status-message" role="status">Yükleniyor...</p>
+     <div id="summary-grid" class="card-grid" hidden></div>
     </section>
 
     <section class="how-it-works">
