@@ -25,3 +25,9 @@
 - Ekleme formu ve JavaScript doğrulama kodu Claude ile birlikte yazıldı.
 - Arama, filtreleme ve silme özellikleri Claude ile birlikte yazıldı.
 - Ana sayfadaki canlı özet kartları (js/index.js) Claude ile birlikte yazıldı.
+
+## Görsel kaynakları
+- Tahta arka plan fotoğrafı: YAZAR_ADI, Magnific (ücretsiz lisans, kaynak gösterildi): https://www.magnific.com/free-photo/solid-painted-concrete-wall-textured-backdrop_16245979.htm
+- Ahşap dokusu: ambientCG (CC0): https://ambientcg.com
+- Yazı tipleri: Caveat ve Nunito (Google Fonts)
+- Logo ve favicon (img/logo.svg, img/favicon.svg): Claude ile birlikte tasarlandı (SVG kodu).

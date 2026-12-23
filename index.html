@@ -5,37 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Daha sonraya bıraktığın her şeyi unutmadan takip et.">
   <title>YourForgottenList</title>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
   <script src="js/index.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">YourForgottenList</a>
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img src="img/logo.svg" alt="YourForgottenList logosu: yırtık ve buruşmuş bir kâğıt" width="34" height="34">
+      <span>YourForgottenList</span>
+    </a>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
-        Menü
-      </button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+      Menü
+    </button>
 
-      <nav aria-label="Ana menü">
-        <ul class="nav-list" id="nav-menu">
-          <li><a href="index.html" aria-current="page">Ana Sayfa</a></li>
-          <li><a href="liste.html">Listem</a></li>
-          <li><a href="iletisim.html">İletişim</a></li>
-        </ul>
-      </nav>
-
-      <button class="theme-toggle" type="button" aria-label="Temayı değiştir">🌙</button>
-    </div>
-  </header>
+    <nav aria-label="Ana menü">
+      <ul class="nav-list" id="nav-menu">
+        <li><a href="index.html" aria-current="page">Ana Sayfa</a></li>
+        <li><a href="liste.html">Listem</a></li>
+        <li><a href="iletisim.html">İletişim</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
   <main class="container">
     <section class="hero">
-      <h1>Sonra bakarım dediğin şeyler seni bekliyor.</h1>
-      <p>Film, kitap, oyun, podcast... Ne istersen listene ekle, ne zamandır beklediğini gör ve sıradakini sana biz hatırlatalım.</p>
-      <a class="button" href="liste.html">Listeme git</a>
-    </section>
+  <h1>İstediğini Unutmadan Yaz!!!</h1>
+  <p>Film, kitap, dizi vb. önerilerini bir listeye atıp unutma. </p>
+  <a class="button" href="liste.html">Listeme git</a>
+</section>
 
     <section class="summary" aria-labelledby="summary-title">
      <h2 id="summary-title">Listenin şu anki durumu</h2>
@@ -62,10 +67,12 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>© 2026 YourForgottenList · CEN303 Final Projesi</p>
-    </div>
-  </footer>
-</body>
-</html>
+ <footer class="site-footer">
+  <div class="container">
+    <p>© 2026 YourForgottenList · CEN303 Final Projesi</p>
+    <p class="credits">
+      Tahta görseli: <a href="https://www.magnific.com/free-photo/solid-painted-concrete-wall-textured-backdrop_16245979.htm">rawpixel.com / Magnific</a>
+      · Ahşap dokusu: <a href="https://ambientcg.com">ambientCG</a> (CC0)
+    </p>
+  </div>
+</footer>

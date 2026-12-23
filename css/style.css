@@ -1,29 +1,46 @@
-/* ===== Tasarım değişkenleri: tarzı buradan vereceksin ===== */
-:root {
-  --color-bg: #fafafa;
-  --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-muted: #656d76;
-  --color-accent: #3b6fd4;
-  --color-accent-text: #ffffff;
-  --color-border: #d8dee4;
-    --color-danger: #d1242f;
+/* =====================================================
+   YourForgottenList: kara tahta teması
+   Tarzı değiştirmek için sadece :root bölümünü düzenle.
+   ===================================================== */
 
-  --font-main: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+:root {
+  /* Renkler */
+  --color-bg: #17352a;                       /* Tahtanın yeşil tonu (yedek zemin) */
+  --color-surface: rgba(10, 28, 20, 0.7);    /* Kart ve kutu zemini */
+  --color-surface-solid: #10261d;            /* Açılır pencere zemini */
+  --color-field: rgba(0, 0, 0, 0.28);        /* Form alanı zemini */
+  --color-text: #f1ecdc;                     /* Tebeşir beyazı */
+  --color-muted: #b9c4b5;
+  --color-accent: #f2d16b;                   /* Sarı tebeşir */
+  --color-accent-text: #1d2a22;
+  --color-border: rgba(241, 236, 220, 0.3);
+  --color-danger: #ff9a8f;
+  --color-on-danger: #2a0e0b;
+  --color-success: #8fd9a0;
+  --color-focus-ring: rgba(242, 209, 107, 0.35);
+  --color-overlay: rgba(0, 0, 0, 0.65);
+  --color-wood-edge: #24150c;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-blur: blur(12px);
+
+  /* Tahta üzerindeki yeşil katman: renk ve koyuluk buradan değişir */
+  --board-tint: rgba(18, 56, 40, 0.6);
+
+  /* Görseller */
+  --board-texture: url("../img/tahta.jpg");
+  --wood-texture: url("../img/ahsap.jpg");
+
+  /* Yazı tipleri */
+  --font-main: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Caveat", "Segoe Script", cursive;
+
+  /* Boşluk ve şekil */
   --radius: 8px;
   --space: 1rem;
   --transition: 0.2s ease;
-}
 
-/* Karanlık mod: JS, <html> etiketine "dark" sınıfı ekler */
-:root.dark {
-  --color-bg: #12151a;
-  --color-surface: #1c2027;
-  --color-text: #e6e8eb;
-  --color-muted: #9aa4af;
-  --color-accent: #6b9bf0;
-  --color-accent-text: #12151a;
-  --color-border: #30363d;
+  color-scheme: dark; /* Kaydırma çubuğu ve form öğeleri koyu görünür */
 }
 
 /* ===== Temel ===== */
@@ -31,13 +48,33 @@
   box-sizing: border-box;
 }
 
+html {
+  background: var(--color-bg);
+}
+
+/* Sayfa zemini: tahta fotoğrafı + yeşil katman, kaydırırken sabit durur */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--board-tint), var(--board-tint)),
+    var(--board-texture) center / cover no-repeat;
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-main);
-  background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.6;
-  transition: background var(--transition), color var(--transition);
+}
+
+body > main {
+  flex: 1 0 auto;
 }
 
 .container {
@@ -47,21 +84,36 @@ body {
   padding: 0 var(--space);
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+h1 { font-size: 2.6rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.6rem; }
+
 a {
   color: var(--color-accent);
 }
 
-/* Klavye ile gezenler için belirgin odak çizgisi */
 a:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* ===== Üst menü (mobil öncelikli) ===== */
+/* ===== Üst menü (ahşap çubuk) ===== */
 .site-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background-color: #3a2414;
+  background-image: var(--wood-texture);
+  background-size: 256px;
+  border-bottom: 5px solid var(--color-wood-edge);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -73,35 +125,46 @@ button:focus-visible {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.9rem;
+  line-height: 1;
   color: var(--color-text);
   text-decoration: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
-.nav-toggle,
-.theme-toggle {
-  background: none;
-  border: 1px solid var(--color-border);
+.brand img {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.nav-toggle {
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius);
   color: var(--color-text);
   padding: 0.4rem 0.8rem;
   font: inherit;
   cursor: pointer;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 
-.nav-toggle:hover,
-.theme-toggle:hover {
-  background: var(--color-bg);
+.nav-toggle:hover {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: var(--color-accent);
 }
 
-/* Mobilde menü varsayılan olarak kapalı; JS "open" sınıfı ekleyince açılır */
+/* Mobilde menü kapalı başlar; JS "open" sınıfı ekleyince açılır */
 .nav-list {
   display: none;
   flex-direction: column;
@@ -118,72 +181,38 @@ button:focus-visible {
 .nav-list a {
   display: block;
   padding: 0.6rem 0;
+  font-weight: 600;
   color: var(--color-text);
   text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   transition: color var(--transition);
 }
 
-.nav-list a:hover,
-.nav-list a[aria-current="page"] {
+.nav-list a:hover {
   color: var(--color-accent);
 }
 
-/* Mobilde <nav> tüm satırı kaplasın, menü butonun altına insin */
+.nav-list a[aria-current="page"] {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
 .header-inner nav {
   order: 3;
   width: 100%;
 }
 
-/* ===== Ana sayfa bölümleri ===== */
-.hero {
-  padding: 3rem 0 2rem;
-  text-align: center;
-}
-
-.hero h1 {
-  font-size: 1.8rem;
-  line-height: 1.25;
-  margin: 0 0 var(--space);
-}
-
-.hero p {
-  color: var(--color-muted);
-  max-width: 40rem;
-  margin: 0 auto 1.5rem;
-}
-
-.button {
-  display: inline-block;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  padding: 0.7rem 1.4rem;
-  border-radius: var(--radius);
-  text-decoration: none;
-  font-weight: 600;
-  transition: transform var(--transition), opacity var(--transition);
-}
-
-.button:hover {
-  opacity: 0.9;
-  transform: translateY(-2px);
-}
-
-.how-it-works h2 {
-  text-align: center;
-}
-
-/* Kartlar: CSS Grid. Mobilde tek sütun */
-.card-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space);
-}
-
+/* ===== Ortak parçalar ===== */
 .card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   padding: 1.25rem;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   transition: transform var(--transition), border-color var(--transition);
 }
 
@@ -196,74 +225,146 @@ button:focus-visible {
   margin-top: 0;
 }
 
-/* ===== Alt bilgi ===== */
-.site-footer {
-  margin-top: 3rem;
-  padding: 1.5rem 0;
-  border-top: 1px solid var(--color-border);
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space);
+}
+
+.button,
+button.button {
+  display: inline-block;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  padding: 0.7rem 1.4rem;
+  border: none;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--transition), opacity var(--transition);
+}
+
+.button:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+.secondary-button {
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.secondary-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-accent);
+}
+
+.secondary-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Ahşap çerçeveli kutular */
+.add-section,
+.recommendation,
+.rate-dialog {
+  background: var(--board-tint);
+  border: 12px solid transparent;
+  border-image: var(--wood-texture) 40 / 12px round;
+  border-radius: 0;
+  padding: 1.25rem;
+}
+
+/* ===== Ana sayfa ===== */
+.hero {
+  padding: 3rem 0 2rem;
   text-align: center;
+}
+
+.hero h1 {
+  font-size: 2.6rem;
+  margin: 0 0 var(--space);
+}
+
+.hero p {
+  color: var(--color-muted);
+  font-size: 1.1rem;
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+}
+
+.how-it-works h2,
+.summary h2 {
+  text-align: center;
+}
+
+.summary {
+  margin-bottom: 2.5rem;
+}
+
+.stat-card h3 {
+  margin-bottom: 0.2rem;
   color: var(--color-muted);
 }
 
-/* ===== Tablet (768px ve üstü) ===== */
-@media (min-width: 768px) {
-  .nav-toggle {
-    display: none; /* Menü butonuna gerek kalmadı */
-  }
-
-  .header-inner nav {
-    order: 0;
-    width: auto;
-    margin-left: auto;
-  }
-
-  .nav-list,
-  .nav-list.open {
-    display: flex;
-    flex-direction: row;
-    gap: 1.5rem;
-  }
-
-  .card-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .hero h1 {
-    font-size: 2.3rem;
-  }
+.stat-value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-/* ===== Masaüstü (1024px ve üstü) ===== */
-@media (min-width: 1024px) {
-  .container {
-    padding: 0 2rem;
-  }
+.stat-detail {
+  margin: 0.3rem 0 0;
+  color: var(--color-muted);
+}
 
-  .hero {
-    padding: 5rem 0 3rem;
-  }
+/* ===== Alt bilgi (ahşap şerit) ===== */
+.site-footer {
+  margin-top: 3rem;
+  padding: 1.25rem 0;
+  background-color: #3a2414;
+  background-image: var(--wood-texture);
+  background-size: 256px;
+  border-top: 5px solid var(--color-wood-edge);
+  text-align: center;
+  color: var(--color-text);
+}
 
-  .hero h1 {
-    font-size: 2.8rem;
-  }
+.site-footer p {
+  margin: 0.2rem 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
 
-  .card-grid {
-    gap: 2rem;
-  }
+.credits {
+  font-size: 0.85rem;
+  color: var(--color-muted);
 }
 
 /* ===== Liste sayfası ===== */
 .status-message {
   padding: 0.8rem 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-muted);
 }
 
 .status-message.error {
-  border-color: #d1242f;
-  color: #d1242f;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 .item-card h3 {
@@ -281,11 +382,11 @@ button:focus-visible {
 
 .waiting {
   margin: 0.8rem 0 0.4rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .waiting-long {
-  color: #d1242f; /* Uzun süredir bekleyenler dikkat çeksin */
+  color: var(--color-danger);
 }
 
 .tag-list {
@@ -298,7 +399,7 @@ button:focus-visible {
 }
 
 .tag-list li {
-  background: var(--color-bg);
+  background: rgba(0, 0, 0, 0.3);
   border-radius: var(--radius);
   padding: 0.1rem 0.5rem;
   font-size: 0.85rem;
@@ -310,26 +411,61 @@ button:focus-visible {
   font-style: italic;
 }
 
-@media (min-width: 768px) {
-  #pending-list,
-  #done-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Kart düğmeleri */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
 }
 
-@media (min-width: 1024px) {
-  #pending-list,
-  #done-list {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* ===== Ekleme formu ===== */
-.add-section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+.consume-button,
+.delete-button {
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  background: none;
   border-radius: var(--radius);
-  padding: 1.25rem;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.consume-button {
+  font-weight: 700;
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.consume-button:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.delete-button {
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.delete-button:hover {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+}
+
+.delete-button:focus-visible {
+  outline: 3px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+/* Arama ve filtre */
+.filter-section {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space);
+  margin-bottom: 1.5rem;
+}
+
+/* ===== Formlar ===== */
+.add-section {
   margin-bottom: 2rem;
 }
 
@@ -343,7 +479,7 @@ button:focus-visible {
 
 .form-field label {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.3rem;
 }
 
@@ -360,10 +496,24 @@ button:focus-visible {
   padding: 0.6rem 0.75rem;
   font: inherit;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--color-field);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-field ::placeholder {
+  color: var(--color-muted);
+  opacity: 0.8;
+}
+
+.form-field select option {
+  background: var(--color-surface-solid);
+  color: var(--color-text);
 }
 
 .form-field input:hover,
@@ -377,7 +527,7 @@ button:focus-visible {
 .form-field textarea:focus {
   outline: none;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(59, 111, 212, 0.3);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .form-field .invalid {
@@ -388,138 +538,59 @@ button:focus-visible {
   margin: 0.3rem 0 0;
   color: var(--color-danger);
   font-size: 0.9rem;
-  min-height: 0;
 }
 
 .form-success {
   margin: 1rem 0 0;
   padding: 0.7rem 1rem;
-  border: 1px solid #1a7f37;
+  border: 1px solid var(--color-success);
   border-radius: var(--radius);
-  color: #1a7f37;
+  color: var(--color-success);
 }
 
-button.button {
-  border: none;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.status-message.error {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
-.waiting-long {
-  color: var(--color-danger);
-}
-
-/* ===== Arama ve filtre ===== */
-.filter-section {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0 var(--space);
-  margin-bottom: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .filter-section {
-    grid-template-columns: 2fr 1fr;
-  }
-}
-
-/* ===== Silme düğmesi ===== */
-.delete-button {
-  margin-top: 0.8rem;
-  padding: 0.3rem 0.8rem;
-  font: inherit;
+.char-count {
+  margin: 0.3rem 0 0;
+  text-align: right;
   font-size: 0.85rem;
-  color: var(--color-danger);
-  background: none;
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition);
+  color: var(--color-muted);
 }
 
-.delete-button:hover {
-  background: var(--color-danger);
-  color: #ffffff;
+.contact-section {
+  max-width: 40rem;
 }
 
-.delete-button:focus-visible {
-  outline: 3px solid var(--color-danger);
-  outline-offset: 2px;
+.contact-note {
+  margin: 1.25rem 0 0;
 }
 
-/* ===== Kart düğmeleri ===== */
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.8rem;
+/* ===== Öneri paneli ===== */
+.recommendation {
+  margin-bottom: 2rem;
 }
 
-.card-actions .delete-button {
+.recommendation h2 {
   margin-top: 0;
-}
-
-.consume-button {
-  padding: 0.3rem 0.8rem;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
   color: var(--color-accent);
-  background: none;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition);
 }
 
-.consume-button:hover {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+#recommendation-card {
+  max-width: 26rem;
 }
 
-.consume-button:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.secondary-button {
-  padding: 0.6rem 1.1rem;
-  font: inherit;
-  color: var(--color-text);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background var(--transition);
-}
-
-.secondary-button:hover {
-  background: var(--color-bg);
-}
-
-.secondary-button:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+.recommendation-reason {
+  color: var(--color-muted);
+  font-size: 0.95rem;
 }
 
 /* ===== Puan penceresi ===== */
 .rate-dialog {
   width: min(92vw, 28rem);
-  padding: 1.5rem;
   color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  background: var(--color-surface-solid);
 }
 
 .rate-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--color-overlay);
 }
 
 .rate-dialog h2 {
@@ -527,7 +598,7 @@ button.button {
 }
 
 #rate-item-name {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .rating-group {
@@ -537,7 +608,7 @@ button.button {
 }
 
 .rating-group legend {
-  font-weight: 600;
+  font-weight: 700;
   padding: 0;
   margin-bottom: 0.5rem;
 }
@@ -577,6 +648,7 @@ button.button {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-text);
+  font-weight: 700;
 }
 
 .rating-options input:focus-visible + label {
@@ -590,69 +662,67 @@ button.button {
   gap: 0.5rem;
 }
 
-/* ===== Öneri paneli ===== */
-.recommendation {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 5px solid var(--color-accent);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  margin-bottom: 2rem;
+/* =====================================================
+   Duyarlı düzen (en altta kalmalı)
+   ===================================================== */
+
+/* Tablet: 768px ve üstü */
+@media (min-width: 768px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .header-inner nav {
+    order: 0;
+    width: auto;
+    margin-left: auto;
+  }
+
+  .nav-list,
+  .nav-list.open {
+    display: flex;
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #pending-list,
+  #done-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-section {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .hero h1 {
+    font-size: 3.4rem;
+  }
 }
 
-.recommendation h2 {
-  margin-top: 0;
-}
+/* Masaüstü: 1024px ve üstü */
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 2rem;
+  }
 
-#recommendation-card {
-  max-width: 26rem;
-}
+  .hero {
+    padding: 5rem 0 3rem;
+  }
 
-.recommendation-reason {
-  color: var(--color-muted);
-  font-size: 0.95rem;
-}
+  .hero h1 {
+    font-size: 4rem;
+  }
 
-/* ===== İletişim sayfası ===== */
-.contact-section {
-  max-width: 40rem;
-}
+  .card-grid {
+    gap: 2rem;
+  }
 
-.char-count {
-  margin: 0.3rem 0 0;
-  text-align: right;
-  font-size: 0.85rem;
-  color: var(--color-muted);
-}
-
-.contact-note {
-  margin: 1.25rem 0 0;
-}
-
-/* ===== Ana sayfa özeti ===== */
-.summary {
-  margin-bottom: 2.5rem;
-}
-
-.summary h2 {
-  text-align: center;
-}
-
-.stat-card h3 {
-  margin-bottom: 0.3rem;
-  font-size: 0.95rem;
-  color: var(--color-muted);
-}
-
-.stat-value {
-  margin: 0;
-  font-size: 1.8rem;
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.stat-detail {
-  margin: 0.3rem 0 0;
-  color: var(--color-muted);
+  #pending-list,
+  #done-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
